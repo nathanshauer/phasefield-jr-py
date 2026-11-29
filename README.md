@@ -126,6 +126,26 @@ python phasefieldjr.py new_simulation
 ```
 ## Graph for analysis
 
+To generate a force–displacement PNG, add `graph_config` and, for displacement-controlled loading, `reaction_config` inside `SimulationConfig`, as shown below. Choose `displacement_axis='x'` or `'y'`, set the output path and labels to match your units (no unit conversion is performed), and keep the output directory available. The horizontal axis uses the first nonzero prescribed displacement in that direction multiplied by pseudo-time; for y, its absolute value is plotted. The vertical axis sums the selected reaction component. The PNG is saved after the simulation finishes.
+
+Set `reaction_type` to the physical-group name of the boundary whose reaction represents the test force, and `reaction_dof=0` for x or `1` for y. In Example 2, `bottom_ids_y` selects `Bottom_ids` with `reaction_dof=1` and `sign_factor=-1.0`; in Example 3, `supports_y` combines `Left_ids` and `Right_ids` with `reaction_dof=1` and `sign_factor=1.0`. For another geometry, use its own physical-group name; ensure that the selected nodes are correct and counted once, and choose the sign according to the reaction direction. For force-controlled loading, the graph uses applied force versus calculated displacement, so `reaction_config` is not used.
+
+```python
+# Inside SimulationConfig(...); bending example:
+graph_config=GraphConfig(
+    graph_type='force_vs_displacement',
+    output_file='outputs/ex3_bendingtest_force_vs_u.png',
+    x_label='u (mm)',
+    y_label='Force (kN)',
+    title='Force vs imposed u',
+    displacement_axis='y',
+),
+reaction_config=ReactionConfig(
+    reaction_type='supports_y',
+    reaction_dof=1,
+    sign_factor=1.0,
+),
+```
 
 ## Output and visualization
 
